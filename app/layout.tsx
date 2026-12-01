@@ -31,22 +31,73 @@
 import TrpcProvider from "@/components/TrpcProvider";
 import "./globals.css";
 import Link from "next/link";
+import LogoutButton from "@/components/LogoutButton";
+import { auth } from "@/auth";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout(
+          { children }: { children: React.ReactNode }
+) {
+          const session = await auth();
+
+          // return (
+          //           <html lang="id">
+          //                     <body>
+          //                     {/* {
+          //                               <nav className="flex gap-4 p-4 bg-blue-800 text-white font-medium">
+          //                                         <Link href="/" className="hover:underline">Beranda</Link>
+          //                                         <Link href="/products" className="hover:underline">Produk</Link>
+          //                                         <Link href="/dashboard" className="hover:underline">Dashboard</Link>
+          //                                         <Link href="/promo" className="hover:underline text-amber-300">🎉 Promo (SSG Baru)</Link>
+          //                               </nav>
+          //                               {children}
+          //                     } */}
+          //                               <TrpcProvider>{children}</TrpcProvider>
+          //                     </body>
+          //           </html>
+          // );
+
           return (
                     <html lang="id">
-                    <body>
-                    {/* {
-                              <nav className="flex gap-4 p-4 bg-blue-800 text-white font-medium">
-                                        <Link href="/" className="hover:underline">Beranda</Link>
-                                        <Link href="/products" className="hover:underline">Produk</Link>
-                                        <Link href="/dashboard" className="hover:underline">Dashboard</Link>
-                                        <Link href="/promo" className="hover:underline text-amber-300">🎉 Promo (SSG Baru)</Link>
-                              </nav>
-                              {children}
-                    } */}
-                              <TrpcProvider>{children}</TrpcProvider>
-                    </body>
+                              <body>
+                              <header style={{ borderBottom: "1px solid #e5e7eb" }}>
+                                        <nav
+                                                  style={{
+                                                            maxWidth: "1000px",
+                                                            margin: "0 auto",
+                                                            padding: "16px",
+                                                            display: "flex",
+                                                            justifyContent: "space-between",
+                                                            alignItems: "center",
+                                                            gap: "12px",
+                                                  }}
+                                        >
+                                        <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+                                                  <Link href="/" style={{ fontWeight: 700 }}>
+                                                            UMKM Digital Store
+                                                  </Link>
+                                                  <Link href="/products">Katalog</Link>
+                                                  {session?.user?.role === "admin" && (
+                                                  <Link href="/products/manage">Kelola Produk</Link>
+                                                  )}
+                                                  {session?.user && <Link href="/account">Akun</Link>}
+                                        </div>
+
+                                        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                                                  {session?.user ? (
+                                                  <>
+                                                  <span style={{ fontSize: "14px", color: "#4b5563" }}>
+                                                            {session.user.name} ({session.user.role})
+                                                  </span>
+                                                  <LogoutButton />
+                                                  </>
+                                                  ) : (
+                                                  <Link href="/login">Login</Link>
+                                                  )}
+                                        </div>
+                                        </nav>
+                              </header>
+                                        {children}
+                              </body>
                     </html>
           );
 }

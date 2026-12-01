@@ -6,22 +6,30 @@ import { productSchema } from "@/lib/product-schema";
 
 import { requireAdmin } from "@/lib/auth-guard";
 
+// export type ProductActionState = {
+//           success: boolean; 
+//           message: string;
+//           errors?: Record<string, string[]>;
+// };
+
 export type ProductActionState = {
-          success: boolean; 
+          status: "idle" | "success" | "error";
           message: string;
-          errors?: Record<string, string[]>;
+          fieldErrors?: {
+                    name?: string;
+                    description?: string;
+                    price?: string;
+                    category?: string;
+          };
 };
 
 function parseFormData(formData: FormData) {
-          const rawPrice = formData.get("price");
+          const rawPrice = Number (formData.get("price"));
 
           return productSchema.safeParse({
                     name: formData.get("name"),
                     description: formData.get("description"),
-                    price:
-                              typeof rawPrice === "string" && rawPrice.trim() !== ""
-                              ? Number(rawPrice)
-                              : NaN,
+                    price: Number.isNaN(rawPrice) ? -1 : rawPrice,
                     category:formData.get("category"),
           });
 }
@@ -34,10 +42,16 @@ export async function createProductAction(
           const parsed = parseFormData(formData);
 
           if (!parsed.success) {
+                    const flattened = parsed.error.flatten().fieldErrors;
                     return {
-                              success: false,
+                              status: "error",
                               message: "Periksa kembali data produk.",
-                              errors: parsed.error.flatten().fieldErrors,
+                              fieldErrors: {
+                                        name: flattened.name?.[0],
+                                        description: flattened.description?.[0],
+                                        price: flattened.price?.[0],
+                                        category: flattened.category?.[0],
+                              },
                     };
           }
           
@@ -45,24 +59,28 @@ export async function createProductAction(
                     await createProduct(parsed.data);
                     revalidatePath("/products");
                     return {
-                              success: true, message: "Produk berhasil ditambahkan.",
+                              status: "success",
+                              message: "Produk berhasil ditambahkan.",
                     };
           } catch (error) {
                     console.error("Gagal menambahkan produk:", error);
                     return {
-                              success: false,
+                              status: "error",
                               message: "Produk gagal ditambahkan. Periksa data dan koneksi database.",
                     };
           }
 }
 
 export async function updateProductAction(
-          id: string, _previousState: ProductActionState, formData: FormData,
+          id: string,
+          _previousState: ProductActionState,
+          formData: FormData,
 ): Promise<ProductActionState> {
           await requireAdmin();
+          
           if (!id.trim()) {
                     return {
-                              success: false,
+                              status: "error",
                               message: "ID produk tidak valid.",
                     };
           }
@@ -70,10 +88,16 @@ export async function updateProductAction(
           const parsed = parseFormData(formData);
           
           if (!parsed.success) {
+                    const flattened = parsed.error.flatten().fieldErrors;
                     return {
-                              success: false,
+                              status: "error",
                               message: "Periksa kembali data produk.",
-                              errors: parsed.error.flatten().fieldErrors,
+                              fieldErrors: {
+                                        name: flattened.name?.[0],
+                                        description: flattened.description?.[0],
+                                        price: flattened.price?.[0],
+                                        category: flattened.category?.[0],
+                              },
                     };
           }
           
@@ -81,7 +105,7 @@ export async function updateProductAction(
                     const product = await updateProduct(id, parsed.data);
                     if (!product) {
                               return {
-                                        success: false,
+                                        status: "error",
                                         message: "Produk tidak ditemukan.",
                               };
                     }
@@ -89,13 +113,13 @@ export async function updateProductAction(
                     revalidatePath("/products");
                     revalidatePath(`/products/${id}`);
                     return {
-                              success: true,
+                              status: "success",
                               message: "Produk berhasil diperbarui.",
                     };
           } catch (error) {
                     console.error("Gagal memperbarui produk:", error);
                     return {
-                              success: false,
+                              status: "error",
                               message: "Produk gagal diperbarui.",
                     };
           }
@@ -107,7 +131,7 @@ export async function deleteProductAction(
           await requireAdmin();
           if (!id.trim()) {
                     return {
-                              success: false,
+                              status: "error",
                               message: "ID produk tidak valid.",
                     };
           }
@@ -116,19 +140,19 @@ export async function deleteProductAction(
                     const deleted = await deleteProduct(id);
                     if (!deleted) {
                               return {
-                                        success: false,
+                                        status: "error",
                                         message: "Produk tidak ditemukan.",
                               };
                     }
                     revalidatePath("/products");
                     return {
-                              success: true,
+                              status: "success",
                               message: "Produk berhasil dihapus.",
                     };
           } catch (error) {
                     console.error("Gagal menghapus produk:", error);
                     return {
-                              success: false,
+                              status: "error",
                               message: "Produk gagal dihapus.",
                     };
           }
