@@ -1,35 +1,3 @@
-// import "server-only";
-// import { redirect } from "next/navigation";
-// import { auth } from "@/auth";
-// import type { AppRole } from "@/lib/roles";
-
-// export async function getCurrentSession() {
-//   return auth();
-// }
-
-// export async function requireAuth(redirectTo?: string) {
-//   const session = await auth();
-//   if (!session?.user) {
-//     const callbackUrl = redirectTo
-//       ? `?callbackUrl=${encodeURIComponent(redirectTo)}`
-//       : "";
-//     redirect(`/login${callbackUrl}`);
-//   }
-//   return session;
-// }
-
-// export async function requireRole(
-//   allowedRoles: readonly AppRole[],
-//   redirectTo?: string
-// ) {
-//   const session = await requireAuth(redirectTo);
-//   if (!allowedRoles.includes(session.user.role)) {
-//     redirect("/forbidden");
-//   }
-//   return session;
-// }
-
-
 import "server-only";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";

@@ -105,47 +105,6 @@ export async function updateProduct(
 
           return toProduct(product);
 }
-// export async function updateProduct(
-//   id: string,
-//   input: Partial<ProductInput>
-// ): Promise<Product | null> {
-//   const numericId = Number(id);
-//   if (Number.isNaN(numericId)) {
-//     return null;
-//   }
-
-//   const existing = await prisma.product.findUnique({
-//     where: { id: numericId },
-//   });
-
-//   if (!existing) {
-//     return null;
-//   }
-
-//   let categoryId = existing.categoryId;
-//   if (input.category && input.category.trim()) {
-//     categoryId = await resolveCategoryId(input.category);
-//   }
-
-//   const updated = await prisma.product.update({
-//     where: { id: numericId },
-//     data: {
-//       name: input.name !== undefined ? input.name.trim() : existing.name,
-//       description:
-//         input.description !== undefined
-//           ? input.description.trim()
-//           : existing.description,
-//       price: input.price !== undefined ? input.price : existing.price,
-//       categoryId,
-//     },
-//     include: {
-//       category: true,
-//     },
-//   });
-
-//   return mapRecordToProduct(updated);
-// }
-
 
 // 5. Menghapus produk
 export async function deleteProduct(id: string): Promise<boolean> {
