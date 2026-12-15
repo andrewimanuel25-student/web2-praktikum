@@ -7,11 +7,6 @@ import { requireSameOrigin } from "@/lib/request-security";
 import { createProduct } from "@/lib/product-store";
 
 
-// export async function GET() {
-//   const products = await getProducts();
-//   return NextResponse.json(products);
-// }
-
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("q")?.trim() ?? "";
@@ -82,66 +77,3 @@ export async function POST(request: Request) {
                     );
           }
 }
-
-
-// export async function POST(request: Request) {
-//   // Baru ada pengecekan session & role admin
-//   const authResult = await requireApiAdmin();
-//   if (!authResult.ok) {
-//     return authResult.response;
-//   }
-
-//   const body = await request.json();
-
-//   // Validasi masih manual (belum pakai productSchema dari Modul 5)
-//   const name = typeof body?.name === "string" ? body.name.trim() : "";
-//   const description =
-//     typeof body?.description === "string" ? body.description.trim() : "";
-//   const category =
-//     typeof body?.category === "string" ? body.category.trim() : "Umum";
-//   const price = Number(body?.price);
-
-//   if (!name || Number.isNaN(price) || price <= 0) {
-//     return NextResponse.json(
-//       { error: "Nama produk dan harga valid wajib diisi." },
-//       { status: 400 }
-//     );
-//   }
-
-//   const created = await createProduct({
-//     name,
-//     description: description || "Produk UMKM",
-//     price,
-//     category: category || "Umum",
-//   });
-
-//   return NextResponse.json({ data: created }, { status: 201 });
-// }
-
-// export async function POST(request: Request) {
-//           const denied = await requireApiAdmin();
-//           if (denied) {
-//                     return denied;
-//           }
-          
-//           let body: unknown;
-//           try {
-//                     body = await request.json();
-//           } catch {
-//                     return NextResponse.json(
-//                               { error: "Body harus berupa JSON yang valid" },
-//                               { status: 400 }
-//                     );
-//           }
-
-//           const parsed = productSchema.safeParse(body);
-//           if (!parsed.success) {
-//                     return NextResponse.json(
-//                               { error: parsed.error.flatten().fieldErrors },
-//                               { status: 400 }
-//                     );
-//           }
-
-//           const newProduct = await addProductToStore(parsed.data.name, parsed.data.price);
-//           return NextResponse.json(newProduct, { status: 201 });
-// }

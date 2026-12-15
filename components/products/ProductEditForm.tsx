@@ -5,8 +5,13 @@ import Link from "next/link";
 import { updateProductAction, type ProductActionState, } from "@/app/produk/actions";
 import type { Product } from "@/lib/product-store";
 
+// const initialState: ProductActionState = {
+//           success: false, message: "",
+// };
+
 const initialState: ProductActionState = {
-          success: false, message: "",
+  status: "idle",
+  message: "",
 };
 
 export default function ProductEditForm({ product, }: { product: Product; }) {

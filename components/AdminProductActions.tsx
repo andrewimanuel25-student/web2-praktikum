@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { invalidateProductCache } from "@/lib/product-cache";
+import { invalidateProductCacheAcrossTabs } from "@/lib/product-cache";
 
 type Props = {
           productId: string;
@@ -26,7 +26,7 @@ export function AdminProductActions({ productId, currentName, onChanged, }: Prop
                                         throw new Error( result?.error?.message ?? "Operasi gagal." );
                               }
                               // Hanya setelah API menyatakan operasi berhasil.
-                              invalidateProductCache();
+                              invalidateProductCacheAcrossTabs();
                               onChanged();
                               setMessage(successMessage);
                     } catch (err) {

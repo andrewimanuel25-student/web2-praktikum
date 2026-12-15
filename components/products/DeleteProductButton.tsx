@@ -20,7 +20,7 @@ export default function DeleteProductButton({ id, }: {
                               const result = await deleteProductAction(id);
                               setMessage(result.message);
                               
-                              if (result.success) {
+                              if (result.status === "success") {
                                         router.refresh();
                               }
                     });

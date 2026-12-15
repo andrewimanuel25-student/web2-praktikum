@@ -8,12 +8,12 @@ export function AddToCartButton({
 }: {
           product: Product;
 }) {
-          const { addItem, hydrated } = useCart();
+          const { addItem, isHydrated } = useCart();
           
           return (
                     <button
                               type="button"
-                              disabled={!hydrated}
+                              disabled={!isHydrated}
                               onClick={() => addItem(product)}
                               className="rounded-lg border border-blue-700 px-3 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50"
                     >

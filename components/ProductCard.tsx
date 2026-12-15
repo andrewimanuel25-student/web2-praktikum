@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import type { Product } from "@/types/product";
+import { ProductThumbnail } from "@/components/ProductThumbnail";
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
@@ -19,6 +20,7 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div>
         <div className="flex items-start justify-between gap-2">
+          <ProductThumbnail category={product.category} />
           <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
             {product.category}
           </span>
